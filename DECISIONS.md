@@ -6,18 +6,34 @@ Why this project is built the way it is, in the owner's own words. Each
 
 ## Money type
 
-Chosen: `amount` is `Float` / `DOUBLE PRECISION`.
+Chosen: `amount` is `NUMERIC(18, 2)` in the database, `Decimal` in code,
+and a `Decimal` scalar (string like "10.50") in GraphQL.
 
-<!-- OWNER: which type you store and return amounts as, and why; what the
-README output would look like with the other option -->
+I changed the template's Float / DOUBLE PRECISION. A double can't store 0.1
+exactly, so sums drift: transactions 2 and 3 (0.10 + 0.20) add up to
+0.30000000000000004 instead of 0.30, and the same noise would show up in the
+balances in the README. NUMERIC keeps cents exact, and 18 digits is more than
+enough for a wallet.
+
+In GraphQL I return amounts as strings with two decimals, not Float, because
+a Float would turn the exact value back into a double on the client. Input
+amounts are strings too and must have at most two decimals. A CHECK
+constraint in the database also rejects zero and negative amounts.
 
 
 ## Primary keys and seed data
 
-Chosen: `SERIAL` ids.
+Chosen: kept `SERIAL` ids, moved the sequences past the seeded ids in the
+`money_and_indexes` migration.
 
-<!-- OWNER: what happens on the first insert after the seed, and how you
-handled it -->
+The seed migration inserts rows with explicit ids (users 1-10, accounts
+101-1001, transactions 1-70), which does not move the sequences. So the first
+insert without an id would get id 1 and fail with a duplicate key error.
+
+I fixed it with setval on each table's sequence to MAX(id), in a new
+migration (I don't edit migrations that were already applied). If a table is
+empty, the sequence is reset so the next id is 1. I checked it by inserting a
+user in a transaction: it got id 11, then I rolled it back.
 
 
 ## Balance and available
