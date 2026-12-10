@@ -17,9 +17,10 @@ export class DecimalScalar implements CustomScalar<string, Prisma.Decimal> {
   description = 'Money amount as a string with two decimals';
 
   serialize = (value: unknown): string => {
-    if (!(value instanceof Prisma.Decimal)) {
+    if (!Prisma.Decimal.isDecimal(value)) {
       throw new TypeError('Decimal expected');
     }
+
     return value.toFixed(2);
   };
 
@@ -29,6 +30,7 @@ export class DecimalScalar implements CustomScalar<string, Prisma.Decimal> {
     if (ast.kind !== Kind.STRING) {
       throw new TypeError('Decimal must be a string');
     }
+
     return toDecimal(ast.value);
   };
 }
