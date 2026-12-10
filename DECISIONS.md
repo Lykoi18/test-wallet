@@ -65,11 +65,30 @@ several children, I would have to change how "open hold" is checked.
 
 ## Monthly stats
 
-Chosen: _not decided yet_
+Chosen: months cut in UTC, COMPLETED only, own-account transfers excluded,
+one row per month and currency (`currency` field added to MonthlyStat).
 
-<!-- OWNER: how months are cut (time zone), what counts as income and
-expense (own-account transfers, refunds, chargebacks), and what you do about
-accounts in different currencies -->
+Months are cut in UTC. Timestamps in the data come with different offsets,
+and some of them sit right on a month boundary: #11 (2026-01-31 23:30 -05)
+is February in UTC, #21 (2026-03-01 01:00 +03) is February too, #10
+(23:59:59.999) stays in January. UTC gives the same answer on every replica
+and server, whatever the local time zone is.
+
+Only COMPLETED transactions count, same as balance. Transfers between the
+user's own accounts (#6, #31) are not income or expense, the money just moves
+from one pocket to another. Refunds (#9, #13, #21) are counted as income,
+because money really came in; netting them against expense could make
+expense negative in some months. A currency exchange (#19 and #20) shows up as
+an expense in USD and an income in EUR, since these are two deals with an
+external FX desk.
+
+Amounts in different currencies can't be added up, so there is one row per
+month and currency, and I added a `currency` field to MonthlyStat. Without it
+Alice would get two "2026-02" rows and no way to tell them apart. `count` is
+the number of transactions in that row.
+
+If the business wanted a single total per month, I would need exchange rates
+for each date, which the data doesn't have.
 
 
 ## Mutations and concurrency
