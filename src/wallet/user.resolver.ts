@@ -10,6 +10,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountModel } from './models/account.model.js';
 import { UserModel } from './models/user.model.js';
+import { MonthlyStatModel } from './models/monthly-stat.model.js';
 
 import type { GqlContext } from './wallet.loaders.js';
 
@@ -28,5 +29,10 @@ export class UserResolver {
   @ResolveField(() => [AccountModel])
   accounts(@Parent() user: UserModel, @Context() ctx: GqlContext) {
     return ctx.loaders.accountsByUser.load(user.id);
+  }
+
+  @ResolveField(() => [MonthlyStatModel])
+  monthlyStats(@Parent() user: UserModel, @Context() ctx: GqlContext) {
+    return ctx.loaders.monthlyStatsByUser.load(user.id);
   }
 }
