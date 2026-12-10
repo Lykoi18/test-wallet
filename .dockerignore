@@ -1,0 +1,7 @@
+/dist
+/node_modules
+/src/generated
+.git
+.env
+.idea
+.DS_Store
