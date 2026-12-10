@@ -22,11 +22,30 @@ handled it -->
 
 ## Balance and available
 
-Chosen: _not decided yet_
+Chosen: balance = completed in - completed out, available = balance - open outgoing holds
 
-<!-- OWNER: which transactions count towards balance and towards available
-(statuses, holds, parent_id), with an example from the data -->
+Balance counts only COMPLETED transactions: money that really came in minus
+money that really went out. HELD is not counted because a hold can still go
+either way, FAILED is not counted because no money moved.
 
+For available I subtract outgoing holds that are still open. Such a hold will
+most likely be captured, so if I did not subtract it the user could spend the
+same money twice and go below zero later. Incoming holds are not added for the
+same reason the other way round: the money is not there yet.
+
+A hold is closed by a child transaction (parent_id). COMPLETED child = captured,
+and the child has the real amount, which can be less than the hold (23 held 80,
+24 took 64.50). FAILED child = hold released. No child = still open.
+
+Refunds are just COMPLETED children going the other way (8 paid 199.99, 9, 13
+and 21 returned it), so they are counted like any other completed transaction.
+
+Example, account 101: 4->5 and 23->24 are captured holds, 25->26 is released,
+22 is still open (-300 from available), 27 and 32 are incoming holds and 17
+failed, so all of them are ignored. Result: balance 5723.68, available 5423.68.
+
+If holds were closed by changing their own status, or one hold could have
+several children, I would have to change how "open hold" is checked.
 
 ## Monthly stats
 
