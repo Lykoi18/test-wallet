@@ -3,17 +3,7 @@ import DataLoader from 'dataloader';
 import { Account, Prisma, Transaction } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MonthlyStatModel } from './models/monthly-stat.model.js';
-
-export type AccountTotals = {
-  balance: Prisma.Decimal;
-  available: Prisma.Decimal;
-};
-
-type TotalsRow = {
-  id: number;
-  balance: string;
-  held: string;
-};
+import { AccountTotals, getAccountTotals } from './account-totals.js';
 
 type StatsRow = {
   userId: number;
@@ -35,32 +25,12 @@ export const createLoaders = (prisma: PrismaService) => ({
   }),
 
   totalsByAccount: new DataLoader<number, AccountTotals>(async (accountIds) => {
-    const ids = [...accountIds];
+    const totals = await getAccountTotals(prisma, [...accountIds]);
+    const zero = new Prisma.Decimal(0);
 
-    const rows = await prisma.$queryRaw<TotalsRow[]>`
-      SELECT a.id,
-        (COALESCE(SUM(t.amount) FILTER (WHERE t.status = 'COMPLETED' AND t.account_to = a.id), 0)
-         - COALESCE(SUM(t.amount) FILTER (WHERE t.status = 'COMPLETED' AND t.account_from = a.id), 0)
-        )::text AS balance,
-        COALESCE(SUM(t.amount) FILTER (
-          WHERE t.status = 'HELD' AND t.account_from = a.id
-            AND NOT EXISTS (SELECT 1 FROM transactions c WHERE c.parent_id = t.id)
-        ), 0)::text AS held
-      FROM accounts a
-      LEFT JOIN transactions t ON t.account_from = a.id OR t.account_to = a.id
-      WHERE a.id = ANY(${ids}::int[])
-      GROUP BY a.id
-    `;
-
-    const byId = new Map(rows.map((row) => [row.id, row]));
-
-    return ids.map((id) => {
-      const row = byId.get(id);
-      const balance = new Prisma.Decimal(row?.balance ?? 0);
-      const held = new Prisma.Decimal(row?.held ?? 0);
-
-      return { balance, available: balance.minus(held) };
-    });
+    return accountIds.map(
+      (id) => totals.get(id) ?? { balance: zero, available: zero },
+    );
   }),
 
   transactionsByAccount: new DataLoader<number, Transaction[]>(
