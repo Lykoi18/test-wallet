@@ -93,11 +93,29 @@ for each date, which the data doesn't have.
 
 ## Mutations and concurrency
 
-Chosen: _not decided yet_
+## Mutations and concurrency
 
-<!-- OWNER: what stops two concurrent withdrawals or transfers from
-overdrawing an account when the app runs in two replicas -->
+Chosen: one database transaction per mutation, accounts locked with
+SELECT ... FOR UPDATE, balance checked after the lock.
 
+Each mutation locks the account row in Postgres. A second withdrawal from
+the same account waits for the first one, then sees the new balance and
+fails if the money is gone. The lock is in the database, so it works with
+any number of replicas. A lock in app memory or sticky nginx would not:
+two replicas could still spend the same money.
+
+A transfer locks both accounts in id order. Otherwise A->B and B->A at the
+same time could each wait for the other forever (deadlock).
+
+idempotencyKey is optional. A retry with the same key returns the
+transaction that already exists, so money doesn't move twice. The same key
+with other data gives IDEMPOTENCY_CONFLICT.
+
+created_at comes from the database, because replicas can have different
+clocks.
+
+Checked with two app processes and 10 parallel withdrawals of 47.79 from
+238.99: 5 passed, 5 failed with "Not enough available funds", 0.04 left.
 
 ## Nested data in GraphQL
 
