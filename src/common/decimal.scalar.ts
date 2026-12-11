@@ -1,9 +1,10 @@
 import { CustomScalar, Scalar } from '@nestjs/graphql';
 import { Kind, ValueNode } from 'graphql';
+
 import { Prisma } from '../generated/prisma/client.js';
 
-// up to 2 decimals, no sign: "10", "10.5", "10.50"
-const MONEY = /^\d+(\.\d{1,2})?$/;
+// up to 16 integer digits and 2 decimals, no sign: "10", "10.5", "10.50"
+const MONEY = /^\d{1,16}(\.\d{1,2})?$/;
 
 const toDecimal = (value: unknown): Prisma.Decimal => {
   if (typeof value !== 'string' || !MONEY.test(value)) {
