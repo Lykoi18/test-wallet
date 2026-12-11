@@ -93,8 +93,6 @@ for each date, which the data doesn't have.
 
 ## Mutations and concurrency
 
-## Mutations and concurrency
-
 Chosen: one database transaction per mutation, accounts locked with
 SELECT ... FOR UPDATE, balance checked after the lock.
 
