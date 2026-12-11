@@ -8,6 +8,12 @@ export class TransactionModel {
   @Field(() => Int)
   id!: number;
 
+  @Field(() => Int, { nullable: true })
+  accountFromId!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  accountToId!: number | null;
+
   @Field(() => Prisma.Decimal)
   amount!: Prisma.Decimal;
 
