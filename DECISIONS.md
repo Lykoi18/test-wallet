@@ -117,11 +117,23 @@ Checked with two app processes and 10 parallel withdrawals of 47.79 from
 
 ## Nested data in GraphQL
 
-Chosen: _not decided yet_
+Chosen: nested fields are loaded through DataLoader, one batched query
+per field type for the whole request.
 
-<!-- OWNER: how user -> accounts -> transactions / monthlyStats are loaded,
-and what queries hit the database for the README query (without
-transactions) -->
+The user comes from one query. accounts, balance/available,
+transactions and monthlyStats each have a loader. A loader collects the
+ids from all parents and loads them with one query, so 10 accounts cost
+the same as one: no N+1.
+
+balance and available come from one query: both are sums over the same
+transactions, so they share a loader.
+
+monthlyStats is grouped in SQL, so only the totals leave the database,
+not every transaction.
+
+For the README query without transactions makes 4 database queries: user,
+accounts, totals, monthly stats. With transactions it is 5. The number
+does not grow with the number of accounts.
 
 
 ## Database initialization
