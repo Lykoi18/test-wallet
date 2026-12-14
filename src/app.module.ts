@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { createLoaders, GqlContext } from './wallet/wallet.loaders.js';
 import { WalletModule } from './wallet/wallet.module.js';
+import { HealthController } from './health.controller.js';
 
 @Module({
   imports: [
@@ -24,5 +25,6 @@ import { WalletModule } from './wallet/wallet.module.js';
     }),
     WalletModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

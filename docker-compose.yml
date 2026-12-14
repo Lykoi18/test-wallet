@@ -24,8 +24,17 @@ services:
 
   app:
     build: .
+    init: true
+    deploy:
+      replicas: 2
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
@@ -39,7 +48,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   db-data:
