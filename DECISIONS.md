@@ -126,18 +126,32 @@ transactions) -->
 
 ## Database initialization
 
-Chosen: _not decided yet_
+Chosen: a one-off `migrate` service runs `prisma migrate deploy` before
+the app starts.
 
-<!-- OWNER: how and where migrations run, what happens when two replicas
-start at the same time, and how you would make them run exactly once -->
+Migrations run once per `docker compose up`, not in every replica, so
+two replicas never migrate at the same time. The app waits for
+`migrate` to exit with code 0. If a migration fails, the app does not
+start at all.
 
+When the database is already up to date, `migrate deploy` finds nothing
+to apply, exits right away and the app starts as usual.
 
 ## Dockerfile
 
-Chosen: _not decided yet_
+Chosen: three stages: deps -> build -> runtime, on node:24-alpine.
 
-<!-- OWNER: what ends up in the final image and why; its size and start
-time -->
+deps installs all packages, build generates the Prisma client and
+compiles TypeScript. The final image gets only `dist` and production
+packages, so dev tools stay out of it. `migrate` uses the build stage,
+because it needs the Prisma CLI.
+
+The image is 160 MB compressed, about 600 MB unpacked. `prisma` and
+`typescript` still end up in it: `@prisma/client` lists them as optional
+peers, so npm counts them as production packages. Removing them by hand
+would break on the next Prisma update, so I left them.
+
+The app starts in about 250 ms.
 
 
 ## Template conventions
