@@ -191,7 +191,15 @@ Chosen: I haven’t touched the skills, but below I’ve described which ones I 
 
 ## What I delegated
 
-Chosen: _not decided yet_
+Chosen: I wrote the code and made the decisions. Tools did the generated parts.
 
-<!-- OWNER: what you wrote or decided yourself, what you delegated to a
-tool, and how you checked the result -->
+- Myself: every decision in this file and all code in `src/`, `prisma/`, 
+the Dockerfile and compose. I typed the code in and ran it myself.
+
+- Tools: the template gave the project skeleton, schema and seed data. 
+Prisma generated the client and my migrations.
+
+- How I checked: queries in psql against the data; the `user` query in 
+Apollo Sandbox for Alice, Bob and Charlie (the README has the real output); 
+10 parallel withdrawals against two app processes, with the balance never going below zero; 
+`docker compose up` from a clean volume.
