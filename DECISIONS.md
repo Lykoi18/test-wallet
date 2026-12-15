@@ -168,10 +168,25 @@ The app starts in about 250 ms.
 
 ## Template conventions
 
-Chosen: _not decided yet_
+Chosen: I haven’t touched the skills, but below I’ve described which ones I would remove.
 
-<!-- OWNER: which conventions from .claude/skills you kept, changed or
-removed, and why -->
+- wallet: `number` for money gives rounding errors. No row locks is
+  unsafe with two replicas, and nginx pinning does not fix it. A 30 s
+  cache shows old balances. I use NUMERIC, `SELECT ... FOR UPDATE` and
+  no cache.
+
+- architecture: microservices and CQRS for one query and three
+  mutations is too much. One Nest app.
+
+- docker: migrations in every replica race on start. `make` in the
+  image and a 17s interval are not needed. Three-stage build and a
+  one-off `migrate` service instead.
+
+- nestjs-graphql: one `include` loads every transaction to count
+  totals. I use DataLoader and SQL aggregates.
+
+- prisma: the generated client is built in the image, not committed.
+  Data as migrations and never editing applied ones: kept.
 
 
 ## What I delegated
