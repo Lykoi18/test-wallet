@@ -26,6 +26,11 @@ export class UserResolver {
     });
   }
 
+  @Query(() => [UserModel])
+  users() {
+    return this.prisma.user.findMany({ orderBy: { id: 'asc' } });
+  }
+
   @ResolveField(() => [AccountModel])
   accounts(@Parent() user: UserModel, @Context() ctx: GqlContext) {
     return ctx.loaders.accountsByUser.load(user.id);
